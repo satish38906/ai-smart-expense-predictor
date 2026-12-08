@@ -1,0 +1,21 @@
+# Render Blueprint - deploys the Flask API from the repository root so that the
+# sibling ai_model/ package is available to the backend.
+services:
+  - type: web
+    name: expense-predictor-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        sync: false          # paste your Neon connection string in the Render dashboard
+      - key: JWT_SECRET_KEY
+        generateValue: true  # Render creates a strong random secret
+      - key: CORS_ORIGINS
+        sync: false          # e.g. https://your-app.vercel.app
+      - key: JWT_EXPIRES_HOURS
+        value: "24"
